@@ -3,15 +3,18 @@ from django.urls import reverse_lazy
 from .models import Book, Author
 from .forms import AutorForm, LivroForm
 from django.views.generic import ListView, CreateView, UpdateView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 
-class ListarLivrosView(ListView):
+
+class ListarLivrosView(LoginRequiredMixin, ListView):
     model = Book
     template_name = 'listar_livros.html'
     context_object_name = 'books'
     ordering = ['title']
 
 
-class CriarLivroView(CreateView):
+class CriarLivroView(LoginRequiredMixin, CreateView):
     model = Book
     form_class = LivroForm
     template_name = "form_livro.html"
@@ -32,8 +35,12 @@ class CriarLivroView(CreateView):
             kwargs={'author_id': autor.id}
         )
 
+    def form_valid(self, form):
+        form.instance.registered_by = self.request.user
+        return super().form_valid(form)
+
     
-class EditarLivroView(UpdateView):
+class EditarLivroView(LoginRequiredMixin, UpdateView):
     model = Book
     form_class = LivroForm
     template_name = "form_livro.html"
@@ -54,8 +61,13 @@ class EditarLivroView(UpdateView):
             kwargs={'author_id': autor.id}
         )
 
+    def get_queryset(self):
+        return Book.objects.filter(
+        registered_by=self.request.user
+    )
 
-class CriarAutorView(CreateView):
+
+class CriarAutorView(LoginRequiredMixin, CreateView):
     model = Author
     form_class = AutorForm
     template_name = 'form_autor.html'
@@ -75,7 +87,7 @@ class CriarAutorView(CreateView):
             kwargs={'author_id': autor.id}
         )
 
-
+@login_required
 def author_detail(request, author_id):
     author = get_object_or_404(Author, id=author_id)
     books = author.books.all()
@@ -85,6 +97,7 @@ def author_detail(request, author_id):
         "books": books,
     })
 
+@login_required
 def cadastrar_autor(request):
     if request.method == 'POST':
         form = AutorForm(request.POST)

@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'biblioteca1',
+    'users',
 ]
 
 MIDDLEWARE = [
@@ -133,3 +134,6 @@ MAILERS = {
 }
 
 
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'listar_livros'
+LOGOUT_REDIRECT_URL = 'login'

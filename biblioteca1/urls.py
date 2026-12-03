@@ -1,5 +1,6 @@
-from django.urls import path
+from django.urls import path, include
 from . import views
+
 
 urlpatterns = [
     path(
@@ -16,10 +17,10 @@ urlpatterns = [
     'livros/criar/',
     views.CriarLivroView.as_view(),
     name='criar_livro'
-),
+    ),
     path(
         '<int:pk>/editar/', views.EditarLivroView.as_view(),
         name='editar_livro'
-    )
+    ),
     #path('<int:pk>/editar/',views.criar_editar_livro, name="editar_livro")
 ]
