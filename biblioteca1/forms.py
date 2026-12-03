@@ -8,7 +8,7 @@ from .models import Author, Book
 class LivroForm(forms.ModelForm):
     class Meta:
         model = Book
-        fields = ['authors', 'categories', 'title', 'year', 'available', 'pages', 'isbn']
+        fields = ['authors', 'categories', 'title', 'year', 'available', 'pages', 'isbn', 'cover']
 
         labels = {
             'authors': 'Autores',
@@ -18,6 +18,7 @@ class LivroForm(forms.ModelForm):
             'available': 'Ativo',
             'pages': 'Páginas',
             'isbn': "ISBN",
+            'cover': 'Capa',
         }
 
         error_messages = {
@@ -36,19 +37,6 @@ class LivroForm(forms.ModelForm):
         widgets = {
             'categories': forms.CheckboxSelectMultiple(),
         }
-
-    def clean_year(self):
-        year = self.cleaned_data['year']
-
-        ano_atual = date.today().year
-
-        if year > ano_atual:
-            raise ValidationError(
-                f'O ano não pode ser posterior a {ano_atual}. '
-                'Informe um ano válido.'
-            )
-
-        return year
 
 
 class AutorForm(forms.ModelForm):

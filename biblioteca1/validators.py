@@ -1,7 +1,7 @@
 import datetime
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MinLengthValidator, MinValueValidator, MaxValueValidator
+from django.core.validators import MinLengthValidator, MinValueValidator, MaxValueValidator, FileExtensionValidator
 
 def validar_titulo_livro(value):
     validator= MinLengthValidator(3)
@@ -47,3 +47,8 @@ def validar_isbn(value):
             "O código ISBN informado tem um número de caracteres diferente de 13! recebido %(value)s",
             params={'value': value},
         )
+
+def validar_arquivo_capa(value):
+    limit_mb = 1024 * 1024
+    if value.size > limit_mb:
+        raise ValidationError("O arquivo deve ter até 1 MB.")

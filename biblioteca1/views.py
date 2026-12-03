@@ -1,44 +1,80 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse_lazy
 from .models import Book, Author
 from .forms import AutorForm, LivroForm
+from django.views.generic import ListView, CreateView, UpdateView
 
-def listar_livros(request):
-    books = Book.objects.all()
+class ListarLivrosView(ListView):
+    model = Book
+    template_name = 'listar_livros.html'
+    context_object_name = 'books'
+    ordering = ['title']
 
-    return render(request, 'listar_livros.html', {'books': books})
+
+class CriarLivroView(CreateView):
+    model = Book
+    form_class = LivroForm
+    template_name = "form_livro.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['modo_edicao'] = False
+        context['livro'] = self.object
+
+        return context
+
+    def get_slug_field(self):
+        autor = self.object.authors.first()
+
+        return reverse_lazy(
+            'author_detail',
+            kwargs={'author_id': autor.id}
+        )
+
+    
+class EditarLivroView(UpdateView):
+    model = Book
+    form_class = LivroForm
+    template_name = "form_livro.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+    
+        context['modo_edicao'] = True
+        context['livro'] = self.object
+    
+        return context
+
+    def get_success_url(self):
+        autor = self.object.authors.first()
+
+        return reverse_lazy(
+            'author_detail',
+            kwargs={'author_id': autor.id}
+        )
 
 
-def criar_editar_livro(request, pk=None):
+class CriarAutorView(CreateView):
+    model = Author
+    form_class = AutorForm
+    template_name = 'form_autor.html'
 
-    if pk:
-        livro = get_object_or_404(Book, pk=pk)
-    else:
-        livro = Book()
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
 
-    if request.method == 'POST':
-        form = LivroForm(request.POST, instance=livro)
+        context['autor'] = self.object
 
-        if form.is_valid():
-            livro = form.save()
+        return context
 
-            autor = livro.authors.first()
-
-            return redirect(
-                'author_detail',
-                author_id=autor.id
-            )
-
-    else:
-        form = LivroForm(instance=livro)
-
-    context = {
-        'form': form,
-        'modo_edicao': bool(pk),
-        'livro': livro,
-    }
-
-    return render(request, 'form_livro.html', context)
+    def get_success_url(self):
+        autor = self.object.authors.first()
         
+        return reverse_lazy(
+            'author_detail',
+            kwargs={'author_id': autor.id}
+        )
+
 
 def author_detail(request, author_id):
     author = get_object_or_404(Author, id=author_id)

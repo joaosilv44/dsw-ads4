@@ -1,5 +1,6 @@
 from django.db import models
-from .validators import validar_titulo_livro, validar_ano, validar_qtd_paginas, validar_isbn
+from django.core.validators import FileExtensionValidator
+from .validators import validar_titulo_livro, validar_ano, validar_qtd_paginas, validar_isbn, validar_arquivo_capa
 
 class Author(models.Model):
     name = models.CharField(max_length=200, blank=True)
@@ -34,6 +35,7 @@ class Book(models.Model):
     available= models.BooleanField(default=True)
     pages= models.IntegerField(null=True, blank=True, validators=[validar_qtd_paginas])
     isbn= models.CharField(null=True, blank=True, validators=[validar_isbn])
+    cover = models.ImageField("capa", upload_to="livro/", blank=True, validators=[validar_arquivo_capa, FileExtensionValidator(["jpg", "jpeg", "png"])])
 
     def __str__(self):
         return self.title
